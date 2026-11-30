@@ -133,7 +133,7 @@ class PollModule extends AbstractModule
 
     private function isStillQueued(Throwable $e): bool
     {
-        return !$e instanceof EppErrorException || $e->getCode() >= self::EPP_ERROR_CODE_MIN;
+        return $e instanceof EppErrorException && $e->getCode() >= self::EPP_ERROR_CODE_MIN;
     }
 
     /**
