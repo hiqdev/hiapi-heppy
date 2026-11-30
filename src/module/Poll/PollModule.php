@@ -24,7 +24,7 @@ class PollModule extends AbstractModule
 
     public function pollsGetNew(array $jrow = []): array
     {
-        $receiver = new PollReceiver(new EppPollQueue($this->tool));
+        $receiver = new PollReceiver(new EppPollQueue($this->tool), $this->tool->getLogger());
 
         return $this->toRows($receiver->receive(self::MAX_POLLS_PER_RUN));
     }

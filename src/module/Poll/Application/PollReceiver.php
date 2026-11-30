@@ -5,12 +5,17 @@ namespace hiapi\heppy\module\Poll\Application;
 use hiapi\heppy\module\Poll\Domain\AckRefused;
 use hiapi\heppy\module\Poll\Domain\PollMessage;
 use hiapi\heppy\module\Poll\Domain\PollQueue;
+use Psr\Log\LoggerInterface;
 use Throwable;
 
 final class PollReceiver
 {
-    public function __construct(private readonly PollQueue $queue)
-    {
+    private const KEPT_AFTER_FAILURE = 'Poll run kept the received messages after a failure';
+
+    public function __construct(
+        private readonly PollQueue $queue,
+        private readonly LoggerInterface $logger,
+    ) {
     }
 
     /**
@@ -26,9 +31,13 @@ final class PollReceiver
                 $received = $this->with($received, $head);
                 $head = $this->queue->head();
             } catch (AckRefused $e) {
-                return $this->receivedOrThrow($received, $e);
+                if ($received === []) {
+                    throw $e;
+                }
+
+                return $this->keptAfterFailure($received, $e);
             } catch (Throwable $e) {
-                return $this->with($received, $head);
+                return $this->keptAfterFailure($this->with($received, $head), $e);
             }
         }
 
@@ -42,11 +51,12 @@ final class PollReceiver
         return $received;
     }
 
-    private function receivedOrThrow(array $received, AckRefused $e): array
+    private function keptAfterFailure(array $received, Throwable $e): array
     {
-        if ($received === []) {
-            throw $e;
-        }
+        $this->logger->warning(self::KEPT_AFTER_FAILURE, [
+            'exception' => $e,
+            'kept' => array_map('strval', array_keys($received)),
+        ]);
 
         return $received;
     }

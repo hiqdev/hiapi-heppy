@@ -2,6 +2,8 @@
 
 namespace hiapi\heppy\module\Poll\tests\Integration;
 
+use hiapi\heppy\exceptions\EppTransportException;
+use hiapi\heppy\module\Poll\tests\SpyLogger;
 use hiapi\heppy\RabbitMQClient;
 use hiapi\heppy\tests\unit\Stubs\HeppyToolStub;
 use hiapi\heppy\tests\unit\TestCase;
@@ -11,6 +13,7 @@ use PhpAmqpLib\Exception\AMQPIOWaitException;
 use PhpAmqpLib\Exception\AMQPTimeoutException;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Psr\Log\LogLevel;
 
 #[AllowMockObjectsWithoutExpectations]
 class PollsGetNewFailureTest extends TestCase
@@ -168,6 +171,20 @@ class PollsGetNewFailureTest extends TestCase
         $polls = $this->createPollTool([$this->queued('101'), $this->acked(), $this->refused()])->pollsGetNew();
 
         $this->assertSame(['101'], array_column($polls, 'id'));
+    }
+
+    public function testAckWithoutReplyIsLoggedAsWarningWithTheException(): void
+    {
+        $logger = new SpyLogger();
+        $tool = $this->createPollTool([$this->queued('101'), $this->noReply()]);
+        $tool->setLogger($logger);
+
+        $tool->pollsGetNew();
+
+        $records = $logger->records();
+        $this->assertCount(1, $records);
+        $this->assertSame(LogLevel::WARNING, $records[0]['level']);
+        $this->assertInstanceOf(EppTransportException::class, $records[0]['context']['exception']);
     }
 
     public function testFirstReqWithoutReplyThrows(): void

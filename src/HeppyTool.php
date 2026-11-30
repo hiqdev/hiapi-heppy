@@ -43,12 +43,18 @@ use PhpAmqpLib\Exception\AMQPSocketException;
 use DateTimeImmutable;
 use DateTimeZone;
 use DateTime;
+use Psr\Log\LoggerAwareInterface;
+use Psr\Log\LoggerAwareTrait;
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 
 /**
  * hEPPy tool.
  */
-class HeppyTool
+class HeppyTool implements LoggerAwareInterface
 {
+    use LoggerAwareTrait;
+
     /** EPP result codes after which the session is reopened and the command retried once */
     public const RECONNECT_RESULT_CODES = ['2002', '2200', '2500', '2501', '2502'];
 
@@ -161,13 +167,14 @@ class HeppyTool
 
     private $cache;
 
-    public function __construct($base, $data)
+    public function __construct($base, $data, ?LoggerInterface $logger = null)
     {
         $this->base = $base;
         $this->data = $data;
         $this->contacts = $this->data['contacts'] ?? [];
         $this->cache = $base->getCache();
         $this->timezone = $this->data['timezone'] ?? null;
+        $this->logger = $logger ?? new NullLogger();
     }
 
     public function __call($command, $args): array
@@ -617,6 +624,11 @@ class HeppyTool
     public function getCache()
     {
         return $this->base->getCache();
+    }
+
+    public function getLogger(): LoggerInterface
+    {
+        return $this->logger;
     }
 
     public function getTimeZone(): ?DateTimeZone
