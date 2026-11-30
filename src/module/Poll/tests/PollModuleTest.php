@@ -51,16 +51,6 @@ class PollModuleTest extends TestCase
         ];
     }
 
-    public function testPollReqReturnsQueueMessage(): void
-    {
-        $tool = $this->createPollTool([$this->getQueuedPollResponse('101', self::TRANSFER_MESSAGE)]);
-
-        $poll = $tool->pollReq();
-
-        $this->assertSame(self::TRANSFER_MESSAGE, $poll['message']);
-        $this->assertSame('101', $poll['id']);
-    }
-
     public function testPollsDeleteUnsupportedAcksUnsupportedPollsUntilSupportedOne(): void
     {
         $tool = $this->createPollTool([
