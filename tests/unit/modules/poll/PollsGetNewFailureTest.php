@@ -6,6 +6,7 @@ use hiapi\heppy\RabbitMQClient;
 use hiapi\heppy\tests\unit\Stubs\HeppyToolStub;
 use hiapi\heppy\tests\unit\TestCase;
 use PhpAmqpLib\Exception\AMQPConnectionClosedException;
+use PhpAmqpLib\Exception\AMQPIOWaitException;
 use PhpAmqpLib\Exception\AMQPTimeoutException;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -86,6 +87,9 @@ class PollsGetNewFailureTest extends TestCase
             ],
             'RabbitMQ connection closed' => [
                 new AMQPConnectionClosedException('Broken pipe or closed connection'),
+            ],
+            'RabbitMQ wait failed after publishing' => [
+                new AMQPIOWaitException('stream_select(): unable to select'),
             ],
             'empty reply' => [
                 [],
