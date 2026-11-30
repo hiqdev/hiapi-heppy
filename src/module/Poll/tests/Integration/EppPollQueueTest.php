@@ -1,6 +1,6 @@
 <?php
 
-namespace hiapi\heppy\module\Poll\tests;
+namespace hiapi\heppy\module\Poll\tests\Integration;
 
 use hiapi\heppy\module\Poll\Infrastructure\EppPollQueue;
 use hiapi\heppy\RabbitMQClient;

@@ -1,6 +1,6 @@
 <?php
 
-namespace hiapi\heppy\module\Poll\tests;
+namespace hiapi\heppy\module\Poll\tests\Integration;
 
 use hiapi\heppy\RabbitMQClient;
 use hiapi\heppy\tests\unit\Stubs\HeppyToolStub;
