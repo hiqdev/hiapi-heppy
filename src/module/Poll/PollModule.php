@@ -11,8 +11,8 @@
 
 namespace hiapi\heppy\module\Poll;
 
-use hiapi\heppy\module\Poll\Application\PollFetcher;
 use hiapi\heppy\module\Poll\Application\PollPurger;
+use hiapi\heppy\module\Poll\Application\PollReceiver;
 use hiapi\heppy\module\Poll\Domain\PollMessage;
 use hiapi\heppy\module\Poll\Domain\UnsupportedPoll;
 use hiapi\heppy\module\Poll\Infrastructure\EppPollQueue;
@@ -24,9 +24,9 @@ class PollModule extends AbstractModule
 
     public function pollsGetNew(array $jrow = []): array
     {
-        $fetcher = new PollFetcher(new EppPollQueue($this->tool));
+        $receiver = new PollReceiver(new EppPollQueue($this->tool));
 
-        return $this->toRows($fetcher->fetchNew(self::MAX_POLLS_PER_RUN));
+        return $this->toRows($receiver->receive(self::MAX_POLLS_PER_RUN));
     }
 
     public function pollsDeleteUnsupported(array $jrow = []): array

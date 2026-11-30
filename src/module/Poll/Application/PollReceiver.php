@@ -7,7 +7,7 @@ use hiapi\heppy\module\Poll\Domain\PollMessage;
 use hiapi\heppy\module\Poll\Domain\PollQueue;
 use Throwable;
 
-final class PollFetcher
+final class PollReceiver
 {
     public function __construct(private readonly PollQueue $queue)
     {
@@ -16,38 +16,38 @@ final class PollFetcher
     /**
      * @return array<string, PollMessage> keyed by message id
      */
-    public function fetchNew(int $limit): array
+    public function receive(int $limit): array
     {
-        $fetched = [];
+        $received = [];
         $head = $this->queue->head();
         for ($i = 0; $head !== null && $i < $limit; $i++) {
             try {
                 $this->queue->ack($head->id());
-                $fetched = $this->with($fetched, $head);
+                $received = $this->with($received, $head);
                 $head = $this->queue->head();
             } catch (AckRefused $e) {
-                return $this->fetchedOrThrow($fetched, $e);
+                return $this->receivedOrThrow($received, $e);
             } catch (Throwable $e) {
-                return $this->with($fetched, $head);
+                return $this->with($received, $head);
             }
         }
 
-        return $fetched;
+        return $received;
     }
 
-    private function with(array $fetched, PollMessage $poll): array
+    private function with(array $received, PollMessage $poll): array
     {
-        $fetched[$poll->id()->value()] = $poll;
+        $received[$poll->id()->value()] = $poll;
 
-        return $fetched;
+        return $received;
     }
 
-    private function fetchedOrThrow(array $fetched, AckRefused $e): array
+    private function receivedOrThrow(array $received, AckRefused $e): array
     {
-        if ($fetched === []) {
+        if ($received === []) {
             throw $e;
         }
 
-        return $fetched;
+        return $received;
     }
 }
