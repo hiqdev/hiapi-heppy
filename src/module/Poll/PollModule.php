@@ -11,7 +11,7 @@
 
 namespace hiapi\heppy\module\Poll;
 
-use hiapi\heppy\module\Poll\Application\PollPurger;
+use hiapi\heppy\module\Poll\Application\PollDiscarder;
 use hiapi\heppy\module\Poll\Application\PollReceiver;
 use hiapi\heppy\module\Poll\Domain\PollMessage;
 use hiapi\heppy\module\Poll\Domain\UnsupportedPoll;
@@ -31,9 +31,9 @@ class PollModule extends AbstractModule
 
     public function pollsDeleteUnsupported(array $jrow = []): array
     {
-        $purger = new PollPurger(new EppPollQueue($this->tool), new UnsupportedPoll());
+        $discarder = new PollDiscarder(new EppPollQueue($this->tool), new UnsupportedPoll());
 
-        return $this->toRows($purger->deleteUnsupported());
+        return $this->toRows($discarder->discardLeadingUnsupported());
     }
 
     /**

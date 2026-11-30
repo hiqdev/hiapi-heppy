@@ -6,7 +6,7 @@ use hiapi\heppy\module\Poll\Domain\PollMessage;
 use hiapi\heppy\module\Poll\Domain\PollQueue;
 use hiapi\heppy\module\Poll\Domain\UnsupportedPoll;
 
-final class PollPurger
+final class PollDiscarder
 {
     public function __construct(
         private readonly PollQueue $queue,
@@ -17,16 +17,16 @@ final class PollPurger
     /**
      * @return list<PollMessage>
      */
-    public function deleteUnsupported(): array
+    public function discardLeadingUnsupported(): array
     {
-        $deleted = [];
+        $discarded = [];
         $head = $this->queue->head();
         while ($head !== null && $this->unsupported->isSatisfiedBy($head)) {
             $this->queue->ack($head->id());
-            $deleted[] = $head;
+            $discarded[] = $head;
             $head = $this->queue->head();
         }
 
-        return $deleted;
+        return $discarded;
     }
 }
