@@ -9,10 +9,11 @@
  */
 
 
-namespace hiapi\heppy\modules;
+namespace hiapi\heppy\module\Poll;
 
 use Exception;
 use hiapi\heppy\exceptions\EppErrorException;
+use hiapi\heppy\modules\AbstractModule;
 use Throwable;
 
 class PollModule extends AbstractModule

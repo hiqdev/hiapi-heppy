@@ -3,6 +3,7 @@
   <testsuites>
     <testsuite name="unit">
       <directory>./tests/unit/</directory>
+      <directory>./src/module/*/tests/</directory>
     </testsuite>
     <!-- Against a running heppyd + EPP stub stack, see tests/stub/ -->
     <testsuite name="stub">

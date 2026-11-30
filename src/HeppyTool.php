@@ -29,7 +29,7 @@ use hiapi\heppy\modules\ContactModule;
 use hiapi\heppy\modules\DomainModule;
 use hiapi\heppy\modules\SecDNSModule;
 use hiapi\heppy\modules\HostModule;
-use hiapi\heppy\modules\PollModule;
+use hiapi\heppy\module\Poll\PollModule;
 use hiapi\heppy\modules\EPPModule;
 use hiapi\heppy\modules\BalanceModule;
 
