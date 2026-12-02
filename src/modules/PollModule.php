@@ -21,6 +21,7 @@ class PollModule extends AbstractModule
     const POLL_QUEUE_FULL = 1301;
     const MAX_POLLS_PER_RUN = 10;
     const EPP_ERROR_CODE_MIN = 2000;
+    const OBJECT_DOES_NOT_EXIST = 2303;
     const M024_MAINTENANCE = "M024: The maintenance window Registry Scheduled Maintenance";
     const M027_MAINTENANCE = "M027: The domain";
     const DOMAIN_RENEWAL_SUCCESSFUL = 'DOMAIN_RENEWAL_SUCCESSFUL';
@@ -96,7 +97,7 @@ class PollModule extends AbstractModule
         while ((int) $rc['result_code'] === self::POLL_QUEUE_FULL) {
             $poll = $rc;
             try {
-                $this->pollAck($poll);
+                $this->acknowledge($poll);
                 $polls = $this->withPoll($polls, $poll);
                 $rc = $this->pollReq();
             } catch (Throwable $e) {
@@ -113,6 +114,17 @@ class PollModule extends AbstractModule
         }
 
         return $polls;
+    }
+
+    private function acknowledge(array $poll): void
+    {
+        try {
+            $this->pollAck($poll);
+        } catch (EppErrorException $e) {
+            if ($e->getCode() !== self::OBJECT_DOES_NOT_EXIST) {
+                throw $e;
+            }
+        }
     }
 
     private function withPoll(array $polls, array $poll): array
