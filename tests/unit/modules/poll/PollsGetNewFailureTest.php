@@ -5,6 +5,7 @@ namespace hiapi\heppy\tests\unit\modules\poll;
 use hiapi\heppy\RabbitMQClient;
 use hiapi\heppy\tests\unit\Stubs\HeppyToolStub;
 use hiapi\heppy\tests\unit\TestCase;
+use PhpAmqpLib\Exception\AMQPChannelClosedException;
 use PhpAmqpLib\Exception\AMQPConnectionClosedException;
 use PhpAmqpLib\Exception\AMQPIOWaitException;
 use PhpAmqpLib\Exception\AMQPTimeoutException;
@@ -176,5 +177,18 @@ class PollsGetNewFailureTest extends TestCase
         $this->expectExceptionMessage('EPP: no reply');
 
         $tool->pollsGetNew();
+    }
+
+    public function testResentAckThatFindsTheMessageGoneKeepsIt(): void
+    {
+        $polls = $this->createPollTool([
+            $this->queued('101'),
+            new AMQPChannelClosedException('Channel connection is closed.'),
+            ['result_code' => '2303', 'result_msg' => 'Object does not exist'],
+            ['result_code' => '1300', 'result_msg' => 'Command completed successfully; no messages'],
+        ])->pollsGetNew();
+
+        $this->assertSame(['101'], array_column($polls, 'id'));
+        $this->assertSame(['req', 'ack', 'ack', 'req'], $this->sentOps);
     }
 }
