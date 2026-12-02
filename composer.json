@@ -55,7 +55,8 @@
     "autoload": {
         "psr-4": {
             "hiapi\\heppy\\": "src"
-        }
+        },
+        "exclude-from-classmap": ["src/module/*/tests/"]
     },
     "autoload-dev": {
         "psr-4": {
