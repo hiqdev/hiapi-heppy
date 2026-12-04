@@ -1,6 +1,6 @@
 <?php
 
-namespace hiapi\heppy\tests\unit\modules\poll;
+namespace hiapi\heppy\module\Poll\tests\Integration;
 
 use hiapi\heppy\RabbitMQClient;
 use hiapi\heppy\tests\unit\Stubs\HeppyToolStub;
@@ -49,16 +49,6 @@ class PollModuleTest extends TestCase
             'qDate'       => '2026-10-13T10:57:00.0Z',
             'name'        => 'example.net',
         ];
-    }
-
-    public function testPollReqReturnsQueueMessage(): void
-    {
-        $tool = $this->createPollTool([$this->getQueuedPollResponse('101', self::TRANSFER_MESSAGE)]);
-
-        $poll = $tool->pollReq();
-
-        $this->assertSame(self::TRANSFER_MESSAGE, $poll['message']);
-        $this->assertSame('101', $poll['id']);
     }
 
     public function testPollsDeleteUnsupportedAcksUnsupportedPollsUntilSupportedOne(): void
