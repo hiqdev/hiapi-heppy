@@ -748,7 +748,7 @@ class DomainModule extends AbstractModule
     {
         $this->domainDisableUpdateProhibited($row);
         return $this->domainUpdateStatuses($row, 'add', [
-            'clientHold' => null,
+            self::CLIENT_HOLD => self::CLIENT_HOLD,
         ]);
     }
 
@@ -760,7 +760,7 @@ class DomainModule extends AbstractModule
     {
         $this->domainDisableUpdateProhibited($row);
         return $this->domainUpdateStatuses($row, 'rem', [
-            'clientHold' => null,
+            self::CLIENT_HOLD => self::CLIENT_HOLD,
         ]);
     }
 
